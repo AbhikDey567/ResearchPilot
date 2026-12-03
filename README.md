@@ -43,61 +43,20 @@ ResearchPilot combines web search, webpage extraction, large language models, an
 
 ## 🏗️ Architecture
 
-```text
-                       User
-                        |
-                        v
-                React + Vite Frontend
-                        |
-                        v
-                  FastAPI REST API
-                        |
-                        v
-                LangGraph Workflow
-                        |
-                        v
-                 Research Question
-                        |
-                        v
-                  Tavily Web Search
-                        |
-                        v
-               Candidate Source URLs
-                        |
-                        v
-              Web Content Extraction
-              /          |           \
-         Requests    Trafilatura   Beautiful Soup
-              \          |           /
-               Optional browser fallbacks
-                 Crawl4AI / Playwright
-                        |
-                        v
-                  Evidence Reader
-                        |
-                        v
-                   Report Writer
-                        |
-                        v
-                  Citation Audit
-                        |
-                        v
-                 Generated Report
-                        |
-                        v
-                   SQLite Database
-                  /       |       \
-              Reports   Sources   Findings
-                        |
-                        v
-                Research History UI
-```
+<img width="1536" height="1024" alt="71387797-0129-4066-9d47-bc1e2f3acc62" src="https://github.com/user-attachments/assets/0433ea0b-abf9-4056-84f8-974f6dc68f65" />
+
 
 The research workflow discovers relevant sources, retrieves webpage content, extracts readable text, identifies evidence, generates a report, and checks citation references.
 
 The extraction service attempts ordinary HTTP retrieval first. If retrieval fails or the extracted content is too short, it can attempt browser-based extraction when the optional dependencies and browser runtime are available.
 
 The optional Critic stage is currently skipped to conserve model token usage.
+
+
+## Application screenshots
+<img width="1900" height="925" alt="Screenshot 2026-10-11 143332" src="https://github.com/user-attachments/assets/9e3d563b-87a4-4573-a960-8af966c6acde" />
+
+<img width="1892" height="926" alt="Screenshot 2026-10-11 153439" src="https://github.com/user-attachments/assets/3e26f64e-482c-45cd-bd8b-0a0a76a5b757" />
 
 ## 📁 Project Structure
 
