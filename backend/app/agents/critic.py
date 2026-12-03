@@ -1,10 +1,10 @@
 import json
 import logging
 
-from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.config import GROQ_API_KEY, GROQ_MODEL
+from app.config import GROQ_API_KEY
+from app.services.llm import CRITIC_MODEL, create_llm, invoke_llm
 
 logger = logging.getLogger(__name__)
 
@@ -21,12 +21,11 @@ def review_report(
     if not GROQ_API_KEY:
         raise RuntimeError("GROQ_API_KEY is not configured.")
 
-    llm = ChatGroq(
-        model=GROQ_MODEL,
+    llm = create_llm(
+        model=CRITIC_MODEL,
         temperature=0,
-        max_retries=0,
         timeout=60,
-        max_tokens=600,
+        max_tokens=1000,
     )
 
     compact_findings = [
@@ -40,7 +39,7 @@ def review_report(
     ]
 
     # Limit the review prompt size; never modify the actual report here.
-    report_excerpt = answer[:6000]
+    report_excerpt = answer[:4000]
 
     prompt = (
         "You are ResearchPilot's report quality reviewer. "
@@ -69,7 +68,7 @@ def review_report(
     )
 
     try:
-        response = llm.invoke(
+        response = invoke_llm(llm,
             [
                 SystemMessage(content=prompt),
                 HumanMessage(content=user_content),
@@ -83,11 +82,7 @@ def review_report(
 
     if not isinstance(raw, str):
         logger.warning("Critic returned a non-text response.")
-        return {
-            "approved": True,
-            "issues": [],
-            "feedback": "",
-        }
+        raise ValueError("Critic returned an unusable review.")
 
     raw = raw.strip()
 
@@ -108,29 +103,17 @@ def review_report(
 
         if start < 0 or end <= start:
             logger.warning("Critic returned invalid JSON; preserving original draft.")
-            return {
-                "approved": True,
-                "issues": [],
-                "feedback": "",
-            }
+            raise ValueError("Critic returned an unusable review.")
 
         try:
             result = json.loads(raw[start : end + 1])
         except json.JSONDecodeError:
             logger.warning("Critic returned malformed JSON; preserving original draft.")
-            return {
-                "approved": True,
-                "issues": [],
-                "feedback": "",
-            }
+            raise ValueError("Critic returned an unusable review.")
 
     if not isinstance(result, dict):
         logger.warning("Critic response was not a JSON object.")
-        return {
-            "approved": True,
-            "issues": [],
-            "feedback": "",
-        }
+        raise ValueError("Critic returned an unusable review.")
 
     approved = result.get("approved")
     issues = result.get("issues", [])
@@ -139,11 +122,7 @@ def review_report(
     # Malformed fields should not trigger an unsafe revision.
     if not isinstance(approved, bool):
         logger.warning("Critic response has no valid approved boolean.")
-        return {
-            "approved": True,
-            "issues": [],
-            "feedback": "",
-        }
+        raise ValueError("Critic returned an unusable review.")
 
     if not isinstance(issues, list):
         issues = []
@@ -163,6 +142,7 @@ def review_report(
 
     return {
         "approved": approved,
+        "partial": len(answer) > len(report_excerpt),
         "issues": issues,
         "feedback": feedback[:1000],
     }

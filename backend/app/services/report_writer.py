@@ -1,7 +1,7 @@
-from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage
 import json
-from app.config import GROQ_API_KEY, GROQ_MODEL
+from app.config import GROQ_API_KEY
+from app.services.llm import WRITER_MODEL, create_llm, invoke_llm
 from app.schemas import Source
 
 import logging
@@ -102,15 +102,14 @@ def write_report(
         for item in findings[:6]
     )
 
-    llm = ChatGroq(
-        model=GROQ_MODEL,
+    llm = create_llm(
+        model=WRITER_MODEL,
         temperature=0.2,
-        max_retries=0,
         timeout=60,
-        max_tokens=4000,
+        max_tokens=3000,
     )
 
-    response = llm.invoke(
+    response = invoke_llm(llm,
         [
             SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(
@@ -171,21 +170,31 @@ def revise_report(
     if not GROQ_API_KEY:
         raise RuntimeError("GROQ_API_KEY is not configured.")
 
-    llm = ChatGroq(
-        model=GROQ_MODEL,
+    llm = create_llm(
+        model=WRITER_MODEL,
         temperature=0.1,
-        max_retries=1,
         timeout=60,
+        max_tokens=3000,
     )
 
-    response = llm.invoke(
+    compact_findings = [
+        {
+            "source_id": item.get("source_id"),
+            "finding": item.get("finding", "")[:200],
+            "evidence": item.get("evidence", "")[:250],
+            "caveat": item.get("caveat", "")[:100],
+        }
+        for item in findings[:6]
+    ]
+
+    response = invoke_llm(llm,
         [
             SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(
                 content=(
                     f"Research question:\n{question}\n\n"
                     f"Available evidence findings:\n"
-                    f"{json.dumps(findings, ensure_ascii=False)}\n\n"
+                    f"{json.dumps(compact_findings, ensure_ascii=False)}\n\n"
                     f"Critic feedback:\n{feedback}\n\n"
                     f"Current report:\n{answer}\n\n"
                     "Revise the report to address the Critic's meaningful "

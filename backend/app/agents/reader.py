@@ -2,15 +2,15 @@ import json
 import logging
 import re
 
-from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.config import GROQ_API_KEY, GROQ_MODEL
+from app.config import GROQ_API_KEY
+from app.services.llm import READER_MODEL, create_llm, invoke_llm
 from app.schemas import Source
 
 logger = logging.getLogger(__name__)
 
-MAX_FINDINGS = 8
+MAX_FINDINGS = 6
 MAX_SOURCE_CHARS = 2_000
 
 
@@ -64,10 +64,9 @@ def extract_evidence(question: str, sources: list[Source]) -> list[dict]:
         for index, source in enumerate(sources, start=1)
     )
 
-    llm = ChatGroq(
-        model=GROQ_MODEL,
+    llm = create_llm(
+        model=READER_MODEL,
         temperature=0,
-        max_retries=0,
         timeout=60,
         max_tokens=2000,
     )
@@ -87,10 +86,10 @@ def extract_evidence(question: str, sources: list[Source]) -> list[dict]:
     )
 
     parsed = None
-    for attempt, requested_findings in enumerate((12, 6), start=1):
+    for attempt, requested_findings in enumerate((6, 4), start=1):
         response = None
         try:
-            response = llm.invoke(
+            response = invoke_llm(llm,
                 [
                     SystemMessage(content=system_prompt),
                     HumanMessage(

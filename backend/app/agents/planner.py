@@ -2,15 +2,15 @@
 import json
 import logging
 
-from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, SystemMessage
 
-from app.config import GROQ_API_KEY, GROQ_MODEL
+from app.config import GROQ_API_KEY
+from app.services.llm import PLANNER_MODEL, create_llm, invoke_llm
 
 
 logger = logging.getLogger(__name__)
 
-MAX_QUERIES = 4
+MAX_QUERIES = 2
 
 
 def plan_research(question: str) -> list[str]:
@@ -19,18 +19,18 @@ def plan_research(question: str) -> list[str]:
     if not GROQ_API_KEY:
         raise RuntimeError("GROQ_API_KEY is not configured.")
 
-    llm = ChatGroq(
-        model=GROQ_MODEL,
+    llm = create_llm(
+        model=PLANNER_MODEL,
         temperature=0.1,
-        max_retries=1,
         timeout=30,
+        max_tokens=700,
     )
 
-    response = llm.invoke([
+    response = invoke_llm(llm, [
         SystemMessage(
             content=(
                 "You are the research planner for ResearchPilot. "
-                "Break the user's research question into 2 to 4 distinct, "
+                "Break the user's research question into up to two distinct, "
                 "useful web-search queries. Cover different aspects of "
                 "the question, avoid duplicate queries, and preserve "
                 "important names, dates, and comparison criteria. "
