@@ -1,4 +1,3 @@
-
 import json
 import logging
 
@@ -6,7 +5,6 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.config import GROQ_API_KEY
 from app.services.llm import PLANNER_MODEL, create_llm, invoke_llm
-
 
 logger = logging.getLogger(__name__)
 
@@ -26,23 +24,24 @@ def plan_research(question: str) -> list[str]:
         max_tokens=700,
     )
 
-    response = invoke_llm(llm, [
-        SystemMessage(
-            content=(
-                "You are the research planner for ResearchPilot. "
-                "Break the user's research question into up to two distinct, "
-                "useful web-search queries. Cover different aspects of "
-                "the question, avoid duplicate queries, and preserve "
-                "important names, dates, and comparison criteria. "
-                "For a simple factual question, use one focused query. "
-                "Return ONLY a valid JSON array of strings. "
-                "Do not include Markdown fences or commentary."
-            )
-        ),
-        HumanMessage(
-            content=f"Research question:\n{question}"
-        ),
-    ])
+    response = invoke_llm(
+        llm,
+        [
+            SystemMessage(
+                content=(
+                    "You are the research planner for ResearchPilot. "
+                    "Break the user's research question into up to two distinct, "
+                    "useful web-search queries. Cover different aspects of "
+                    "the question, avoid duplicate queries, and preserve "
+                    "important names, dates, and comparison criteria. "
+                    "For a simple factual question, use one focused query. "
+                    "Return ONLY a valid JSON array of strings. "
+                    "Do not include Markdown fences or commentary."
+                )
+            ),
+            HumanMessage(content=f"Research question:\n{question}"),
+        ],
+    )
 
     raw = str(response.content).strip()
 

@@ -1,5 +1,3 @@
-"""Model allocation and bounded retries for the Groq free tier."""
-
 import logging
 import os
 import time

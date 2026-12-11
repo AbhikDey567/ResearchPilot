@@ -1,14 +1,11 @@
-"""Best-effort webpage retrieval and content extraction for ResearchPilot.
-
+"""
 Extraction order:
 1. Fetch HTML with requests and extract the main article with Trafilatura.
 2. Use Beautiful Soup as a structural fallback / cleanup path.
 3. If installed, retry difficult pages with Crawl4AI.
 4. If installed, retry with Playwright browser rendering.
-
-Optional dependencies are intentionally imported lazily so the API can still start
-when a fallback engine has not been installed.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -47,7 +44,9 @@ def _is_public_http_url(url: str) -> bool:
         except ValueError:
             # Resolve hostnames and reject private/local resolutions.
             try:
-                addresses = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80))
+                addresses = socket.getaddrinfo(
+                    host, parsed.port or (443 if parsed.scheme == "https" else 80)
+                )
                 if not addresses:
                     return False
                 for address in addresses:
@@ -65,7 +64,9 @@ def _clean_with_bs4(html: str, base_url: str = "") -> str:
     """Structural fallback that preserves headings, links, lists and tables."""
     soup = BeautifulSoup(html, "html.parser")
 
-    for node in soup(["script", "style", "noscript", "svg", "canvas", "iframe", "form"]):
+    for node in soup(
+        ["script", "style", "noscript", "svg", "canvas", "iframe", "form"]
+    ):
         node.decompose()
 
     # Remove common non-content regions. Keep tables and main/article elements.
@@ -76,8 +77,15 @@ def _clean_with_bs4(html: str, base_url: str = "") -> str:
         node.decompose()
 
     noise_tokens = (
-        "cookie", "consent", "advert", "advertisement", "social-share",
-        "share-buttons", "newsletter", "related-articles", "breadcrumb",
+        "cookie",
+        "consent",
+        "advert",
+        "advertisement",
+        "social-share",
+        "share-buttons",
+        "newsletter",
+        "related-articles",
+        "breadcrumb",
     )
     for node in list(soup.find_all(True)):
         attrs = " ".join(
@@ -177,7 +185,8 @@ def _fetch_http(url: str) -> tuple[str, str]:
 
         content_type = response.headers.get("content-type", "").lower()
         if content_type and not any(
-            kind in content_type for kind in ("text/html", "application/xhtml+xml", "text/plain")
+            kind in content_type
+            for kind in ("text/html", "application/xhtml+xml", "text/plain")
         ):
             raise ValueError(f"Unsupported content type: {content_type}")
 
