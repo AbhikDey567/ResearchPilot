@@ -1,19 +1,31 @@
-
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Menu, X, Plus, Search, Clock3, FileText, Trash2, LoaderCircle, BookOpen, ArrowRight } from "lucide-react";
+import {
+  Menu,
+  X,
+  Plus,
+  Search,
+  Clock3,
+  FileText,
+  Trash2,
+  LoaderCircle,
+  BookOpen,
+  ArrowRight,
+} from "lucide-react";
 import "./index.css";
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
 function App() {
+  // Research state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
 
+  // History state
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState("");
@@ -21,6 +33,7 @@ function App() {
   const [openingJobId, setOpeningJobId] = useState(null);
   const [deletingJobId, setDeletingJobId] = useState(null);
 
+  // Load saved research
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
     setHistoryError("");
@@ -47,6 +60,7 @@ function App() {
     loadHistory();
   }, [loadHistory]);
 
+  // Markdown and citation rendering
   const markdownComponents = {
     p: ({ children }) => <p>{renderCitations(children, result?.sources)}</p>,
     li: ({ children }) => <li>{renderCitations(children, result?.sources)}</li>,
@@ -97,6 +111,7 @@ function App() {
     });
   }
 
+  // Submit a research question
   async function handleResearch(event) {
     event.preventDefault();
 
@@ -134,6 +149,7 @@ function App() {
     }
   }
 
+  // Open a saved report
   async function openSavedResearch(jobId) {
     if (openingJobId !== null) return;
 
@@ -167,6 +183,7 @@ function App() {
     }
   }
 
+  // Delete a saved report
   async function deleteSavedResearch(event, jobId) {
     event.stopPropagation();
 
@@ -208,6 +225,7 @@ function App() {
     }
   }
 
+  // Reset the research workspace
   function startNewResearch() {
     setQuery("");
     setResult(null);
@@ -216,17 +234,45 @@ function App() {
     document.getElementById("research-input")?.focus();
   }
 
+  // Application layout
   return (
     <div className="app-shell">
       <header className="minimal-header">
-        <button className="icon-button" type="button" aria-label={sidebarOpen ? "Close history" : "Open history"} aria-expanded={sidebarOpen} aria-controls="history-sidebar" onClick={() => setSidebarOpen(!sidebarOpen)}>
+        <button
+          className="icon-button"
+          type="button"
+          aria-label={sidebarOpen ? "Close history" : "Open history"}
+          aria-expanded={sidebarOpen}
+          aria-controls="history-sidebar"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+        >
           {sidebarOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-        <button className="brand-name" type="button" onClick={startNewResearch}>ResearchPilot</button>
+        <button
+          className="brand-name"
+          type="button"
+          onClick={startNewResearch}
+        >
+          ResearchPilot
+        </button>
       </header>
-      {sidebarOpen && <button className="sidebar-backdrop" aria-label="Close history" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && (
+        <button
+          className="sidebar-backdrop"
+          aria-label="Close history"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
       <aside id="history-sidebar" className="sidebar" hidden={!sidebarOpen}>
-        <button className="new-research" onClick={() => { startNewResearch(); setSidebarOpen(false); }}><Plus size={17} /> New research</button>
+        <button
+          className="new-research"
+          onClick={() => {
+            startNewResearch();
+            setSidebarOpen(false);
+          }}
+        >
+          <Plus size={17} /> New research
+        </button>
         <h2 className="sidebar-label">History</h2>
         <div className="history-list">
           {historyLoading ? (
@@ -295,15 +341,41 @@ function App() {
             Refresh history
           </button>
         </div>
-
       </aside>
+
       <main className={`main-content ${result || loading || error ? "has-content" : ""}`}>
         <section className="hero">
           <h1>What's on your mind?</h1>
           <form className="research-form" onSubmit={handleResearch}>
-            <textarea id="research-input" aria-label="Research question" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Enter your research question..." rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form.requestSubmit(); } }} />
-            <button className="research-button" type="submit" aria-label={loading ? "Researching" : "Start research"} disabled={query.trim().length < 3 || loading}>
-              {loading ? <LoaderCircle size={20} className="history-spinner" /> : <Search size={20} />}
+            <textarea
+              id="research-input"
+              aria-label="Research question"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Enter your research question..."
+              rows={1}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !event.nativeEvent.isComposing
+                ) {
+                  event.preventDefault();
+                  event.currentTarget.form.requestSubmit();
+                }
+              }}
+            />
+            <button
+              className="research-button"
+              type="submit"
+              aria-label={loading ? "Researching" : "Start research"}
+              disabled={query.trim().length < 3 || loading}
+            >
+              {loading ? (
+                <LoaderCircle size={20} className="history-spinner" />
+              ) : (
+                <Search size={20} />
+              )}
             </button>
           </form>
           {error && (
