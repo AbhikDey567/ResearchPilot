@@ -27,7 +27,7 @@ ResearchPilot combines web search, webpage extraction, large language models, an
 | Component | Technologies |
 |---|---|
 | Frontend | React, JavaScript, Vite |
-| Styling | Tailwind CSS |
+| Styling | CSS |
 | Icons | Lucide React |
 | Report rendering | React Markdown, remark-gfm |
 | Backend | Python, FastAPI |
@@ -54,9 +54,10 @@ The optional Critic stage is currently skipped to conserve model token usage.
 
 
 ## Application screenshots
-<img width="1900" height="925" alt="Screenshot 2026-10-11 143332" src="https://github.com/user-attachments/assets/9e3d563b-87a4-4573-a960-8af966c6acde" />
+<img width="1917" height="932" alt="Screenshot 2026-12-11 140035" src="https://github.com/user-attachments/assets/e3c8e76f-8d4f-4d5a-b50d-ff75e2b0061f" />
 
-<img width="1892" height="926" alt="Screenshot 2026-10-11 153439" src="https://github.com/user-attachments/assets/3e26f64e-482c-45cd-bd8b-0a0a76a5b757" />
+<img width="1917" height="927" alt="Screenshot 2026-12-11 140107" src="https://github.com/user-attachments/assets/76ae6847-b1c4-4728-8c81-234d1a5e4351" />
+
 
 ## 📁 Project Structure
 
