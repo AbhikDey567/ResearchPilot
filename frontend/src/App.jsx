@@ -18,14 +18,12 @@ import "./index.css";
 const API_BASE = "http://127.0.0.1:8000/api";
 
 function App() {
-  // Research state
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
 
-  // History state
   const [history, setHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState("");
@@ -33,7 +31,6 @@ function App() {
   const [openingJobId, setOpeningJobId] = useState(null);
   const [deletingJobId, setDeletingJobId] = useState(null);
 
-  // Load saved research
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
     setHistoryError("");
@@ -60,7 +57,6 @@ function App() {
     loadHistory();
   }, [loadHistory]);
 
-  // Markdown and citation rendering
   const markdownComponents = {
     p: ({ children }) => <p>{renderCitations(children, result?.sources)}</p>,
     li: ({ children }) => <li>{renderCitations(children, result?.sources)}</li>,
@@ -149,7 +145,6 @@ function App() {
     }
   }
 
-  // Open a saved report
   async function openSavedResearch(jobId) {
     if (openingJobId !== null) return;
 
@@ -183,7 +178,6 @@ function App() {
     }
   }
 
-  // Delete a saved report
   async function deleteSavedResearch(event, jobId) {
     event.stopPropagation();
 
