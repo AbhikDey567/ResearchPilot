@@ -2,49 +2,13 @@
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  ArrowRight,
-  Atom,
-  BookOpen,
-  ChevronDown,
-  Clock3,
-  FileText,
-  Globe2,
-  Layers3,
-  LoaderCircle,
-  Plus,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  Zap,
-} from "lucide-react";
+import { Menu, X, Plus, Search, Clock3, FileText, Trash2, LoaderCircle, BookOpen, ArrowRight } from "lucide-react";
 import "./index.css";
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
-const suggestions = [
-  {
-    icon: Globe2,
-    title: "Explore a technology",
-    prompt:
-      "Compare the latest AI models, their capabilities, limitations, and costs.",
-  },
-  {
-    icon: BookOpen,
-    title: "Understand a complex topic",
-    prompt:
-      "Explain how retrieval-augmented generation works and compare it with fine-tuning.",
-  },
-  {
-    icon: Layers3,
-    title: "Compare different approaches",
-    prompt:
-      "Compare React, Vue, and Svelte for building modern web applications.",
-  },
-];
-
 function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -194,6 +158,7 @@ function App() {
       });
       setQuery(data.question);
       setActiveJobId(jobId);
+      setSidebarOpen(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
       setHistoryError(err.message || "Could not open this report.");
@@ -251,70 +216,18 @@ function App() {
     document.getElementById("research-input")?.focus();
   }
 
-  function useSuggestion(prompt) {
-    setQuery(prompt);
-    setError("");
-    document.getElementById("research-input")?.focus();
-  }
-
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="/" aria-label="ResearchPilot home">
-          <span className="brand-icon">
-            <Atom size={22} />
-          </span>
-          <span>
-            <strong>ResearchPilot</strong>
-            <small>AI RESEARCH WORKSPACE</small>
-          </span>
-        </a>
-
-        <button className="new-research" onClick={startNewResearch}>
-          <Plus size={17} />
-          New research
-          <span className="shortcut">⌘ K</span>
+      <header className="minimal-header">
+        <button className="icon-button" type="button" aria-label={sidebarOpen ? "Close history" : "Open history"} aria-expanded={sidebarOpen} aria-controls="history-sidebar" onClick={() => setSidebarOpen(!sidebarOpen)}>
+          {sidebarOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
-
-        <div className="sidebar-label">WORKSPACE</div>
-
-        <nav className="sidebar-nav">
-          <button
-            className={`nav-item ${!activeJobId ? "active" : ""}`}
-            onClick={startNewResearch}
-            type="button"
-          >
-            <Search size={17} />
-            Research
-          </button>
-          <button
-            className="nav-item"
-            onClick={() =>
-              document.getElementById("sources")?.scrollIntoView({
-                behavior: "smooth",
-              })
-            }
-            type="button"
-          >
-            <BookOpen size={17} />
-            Sources
-          </button>
-          <button
-            className="nav-item"
-            onClick={() =>
-              document.getElementById("reports")?.scrollIntoView({
-                behavior: "smooth",
-              })
-            }
-            type="button"
-          >
-            <FileText size={17} />
-            Reports
-          </button>
-        </nav>
-
-        <div className="sidebar-label history-label">RESEARCH HISTORY</div>
-
+        <button className="brand-name" type="button" onClick={startNewResearch}>ResearchPilot</button>
+      </header>
+      {sidebarOpen && <button className="sidebar-backdrop" aria-label="Close history" onClick={() => setSidebarOpen(false)} />}
+      <aside id="history-sidebar" className="sidebar" hidden={!sidebarOpen}>
+        <button className="new-research" onClick={() => { startNewResearch(); setSidebarOpen(false); }}><Plus size={17} /> New research</button>
+        <h2 className="sidebar-label">History</h2>
         <div className="history-list">
           {historyLoading ? (
             <p className="history-message">
@@ -383,135 +296,16 @@ function App() {
           </button>
         </div>
 
-        <div className="sidebar-bottom">
-          <div className="status-dot" />
-          <span>Research engine</span>
-          <span className="status-badge">SQLite</span>
-        </div>
       </aside>
-
-      <main className="main-content" id="research">
-        <header className="topbar">
-          <div className="breadcrumb">
-            Workspace <span>/</span>{" "}
-            <strong>
-              {activeJobId ? "Saved research" : "New research"}
-            </strong>
-          </div>
-
-          <button className="model-selector" type="button">
-            <span className="model-dot" />
-            AI research
-            <ChevronDown size={15} />
-          </button>
-        </header>
-
+      <main className={`main-content ${result || loading || error ? "has-content" : ""}`}>
         <section className="hero">
-          <div className="eyebrow">
-            <Sparkles size={14} />
-            YOUR PERSONAL RESEARCH ASSISTANT
-          </div>
-
-          <h1>
-            Good research starts
-            <br />
-            with a <span>better question.</span>
-          </h1>
-
-          <p className="hero-description">
-            Explore complex topics, investigate reliable sources, and turn
-            scattered information into research you can actually use.
-          </p>
-
+          <h1>What's on your mind?</h1>
           <form className="research-form" onSubmit={handleResearch}>
-            <div className="input-heading">
-              <span>
-                <Search size={16} />
-                RESEARCH QUESTION
-              </span>
-              <span className="input-hint">Be as specific as you like</span>
-            </div>
-
-            <textarea
-              id="research-input"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="What would you like to investigate today?"
-              rows={3}
-            />
-
-            <div className="form-footer">
-              <span className="privacy-note">
-                <ShieldCheck size={15} />
-                Source-backed research
-              </span>
-
-              <button
-                className="research-button"
-                type="submit"
-                disabled={query.trim().length < 3 || loading}
-              >
-                {loading ? "Researching..." : "Start research"}
-                {loading ? (
-                  <span className="loading-spinner" />
-                ) : (
-                  <ArrowRight size={16} />
-                )}
-              </button>
-            </div>
+            <textarea id="research-input" aria-label="Research question" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Enter your research question..." rows={1} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form.requestSubmit(); } }} />
+            <button className="research-button" type="submit" aria-label={loading ? "Researching" : "Start research"} disabled={query.trim().length < 3 || loading}>
+              {loading ? <LoaderCircle size={20} className="history-spinner" /> : <Search size={20} />}
+            </button>
           </form>
-
-          {!result && (
-            <>
-              <div className="suggestion-heading">
-                <span>NOT SURE WHERE TO START?</span>
-                <span>TRY AN EXAMPLE</span>
-              </div>
-
-              <div className="suggestion-grid">
-                {suggestions.map((item) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <button
-                      className="suggestion-card"
-                      key={item.title}
-                      onClick={() => useSuggestion(item.prompt)}
-                      type="button"
-                    >
-                      <span className="suggestion-icon">
-                        <Icon size={19} />
-                      </span>
-                      <span className="suggestion-title">{item.title}</span>
-                      <span className="suggestion-description">
-                        {item.prompt}
-                      </span>
-                      <ArrowRight
-                        className="suggestion-arrow"
-                        size={16}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="capabilities">
-                <div className="capability">
-                  <Globe2 size={17} />
-                  <span>Web-based discovery</span>
-                </div>
-                <div className="capability">
-                  <ShieldCheck size={17} />
-                  <span>Traceable evidence</span>
-                </div>
-                <div className="capability">
-                  <Zap size={17} />
-                  <span>Structured reports</span>
-                </div>
-              </div>
-            </>
-          )}
-
           {error && (
             <div className="result-error" role="alert">
               <strong>Research failed</strong>
@@ -538,7 +332,7 @@ function App() {
               <div className="results-heading">
                 <div>
                   <span className="results-eyebrow">
-                    <Sparkles size={14} /> RESEARCH RESULTS
+                    Research results
                   </span>
                   <h2>Your research report</h2>
                   <p>{result.question}</p>
@@ -585,14 +379,6 @@ function App() {
             </section>
           )}
         </section>
-
-        <footer className="page-footer">
-          <span>
-            RESEARCHPILOT <span className="footer-separator">/</span> EARLY
-            BUILD
-          </span>
-          <span>Built for curious minds.</span>
-        </footer>
       </main>
     </div>
   );
